@@ -1,0 +1,510 @@
+<!-- ... existing code ... -->
+                    <button data-open-view="skins" class="py-4 px-6 rounded-2xl font-extrabold text-lg bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 shadow-lg shadow-rose-500/30 transition transform hover:-translate-y-0.5">
+                        🎨 Turm-Skins
+                    </button>
+                    <button data-open-view="battlepass" class="sm:col-span-2 py-3.5 px-6 rounded-2xl font-extrabold text-base bg-gradient-to-r from-amber-400 via-fuchsia-500 to-indigo-500 hover:from-amber-300 hover:to-indigo-400 shadow-lg shadow-fuchsia-500/30 transition">
+                        🎖 Battlepass &amp; Quests
+                    </button>
+                    <button data-open-view="leaderboard" class="sm:col-span-2 py-3 px-6 rounded-2xl font-extrabold text-base bg-gradient-to-r from-indigo-500 to-sky-600 hover:from-indigo-400 hover:to-sky-500 shadow-lg shadow-indigo-500/30 transition">
+                        🏆 Rangliste
+                    </button>
+<!-- ... existing code ... -->
+            <!-- Turm-Skins -->
+            <div id="menu-view-skins" class="hidden bg-slate-900/90 border border-slate-700/80 rounded-3xl p-6 shadow-2xl backdrop-blur">
+                <h2 class="text-2xl font-black text-rose-300 mb-4">Turm-Skins</h2>
+                <div id="skins-list" class="space-y-3 max-h-72 overflow-y-auto pr-1 mb-5 text-xs"></div>
+                <button data-back-menu class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold transition">← Zurück</button>
+            </div>
+
+            <!-- Battlepass & Quests -->
+            <div id="menu-view-battlepass" class="hidden bg-slate-900/95 border border-fuchsia-500/50 rounded-3xl p-6 shadow-2xl backdrop-blur space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-2xl font-black text-amber-300">🎖 Battlepass</h2>
+                        <div class="text-xs text-slate-300">Stufe <span id="bp-level" class="font-black text-cyan-300">1</span> • XP: <span id="bp-xp" class="font-bold">0</span>/100</div>
+                    </div>
+                    <button id="btn-buy-bp-premium" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-fuchsia-500 text-slate-950 font-black text-xs transition">
+                        Premium freischalten (2500 ✦)
+                    </button>
+                </div>
+
+                <!-- Kostenlos vs. Premium Zeilen -->
+                <div class="space-y-2 text-[11px]">
+                    <div class="font-bold text-slate-300">Kostenloser Battlepass</div>
+                    <div id="bp-free-row" class="flex gap-2 overflow-x-auto pb-2"></div>
+                    <div class="font-bold text-amber-300">Premium Battlepass</div>
+                    <div id="bp-prem-row" class="flex gap-2 overflow-x-auto pb-2"></div>
+                </div>
+
+                <!-- Quests (Daily, Weekly, Monthly) -->
+                <div class="space-y-2 pt-2 border-t border-slate-800 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="font-black text-cyan-300">Quests (Daily / Weekly / Monthly)</span>
+                        <span class="text-[10px] text-slate-400">Reroll kostet 50 ✦</span>
+                    </div>
+                    <div id="bp-quests-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                </div>
+
+                <button data-back-menu class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold transition">← Zurück</button>
+            </div>
+
+            <!-- Rangliste -->
+<!-- ... existing code ... -->
+            <!-- Ausgewählter Turm -->
+            <div id="selected-tower-panel" class="hidden p-3 rounded-xl bg-slate-950/80 border border-cyan-500/40 space-y-2 text-xs">
+                <div class="font-black text-cyan-300" id="sel-tower-name">Turm</div>
+                <div class="text-slate-400" id="sel-tower-stats"></div>
+                <div class="space-y-1.5 pt-1 border-t border-slate-800">
+                    <div class="text-[10px] text-slate-400 font-bold">Ziel-Priorität</div>
+                    <select id="sel-tower-target-mode" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] outline-none">
+                        <option value="first">Vorderstes Monster</option>
+                        <option value="maxhp">Meiste HP</option>
+                        <option value="kind">Nur eine Monster-Sorte</option>
+                    </select>
+                    <select id="sel-tower-target-kind" class="hidden w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] outline-none">
+                        <option value="slime">Slime</option>
+                        <option value="bat">Bat</option>
+                        <option value="golem">Golem</option>
+                        <option value="spider">Spider</option>
+                        <option value="demon">Demon</option>
+                        <option value="healer">Heiler</option>
+                        <option value="boss">Boss</option>
+                    </select>
+                </div>
+                <div class="flex gap-2">
+                    <button id="btn-upgrade-tower" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold">Upgrade</button>
+                    <button id="btn-sell-tower" class="px-3 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 font-bold">Verkaufen</button>
+                </div>
+            </div>
+<!-- ... existing code ... -->
+        const TOWER_DEFS = {
+            blaster: { name: 'Blaster (1×1)', cost: 40, range: 2.9, damage: 18, fireRate: 1.5, color: '#22d3ee', w: 1, h: 1, directional: false, desc: 'Schnell & präzise' },
+            frost:   { name: 'Frost-Turm (1×2)', cost: 60, range: 2.7, damage: 10, fireRate: 1.1, color: '#38bdf8', slow: 0.45, w: 1, h: 2, directional: false, desc: 'Verlangsamt Gegner' },
+            bunker:  { name: 'Cyber-Bunker (2×2)', cost: 110, range: 3.1, damage: 38, fireRate: 1.25, color: '#0ea5e9', w: 2, h: 2, directional: false, desc: 'Robuster 2×2-Allrounder' },
+            cannon:  { name: 'Plasma-Kanone (2×3)', cost: 95, range: 3.3, damage: 42, fireRate: 0.7, color: '#f43f5e', w: 2, h: 3, directional: true, desc: 'Hoher Schaden • 1 Richtung (R)' },
+            laser:   { name: 'Präzisions-Laser (1×4)', cost: 130, range: 4.5, damage: 28, fireRate: 2.0, color: '#a855f7', w: 1, h: 4, directional: true, desc: 'Laser-Linie • 1 Richtung (R)' },
+            tesla:   { name: 'Tesla-Spule (2×4)', cost: 165, range: 3.2, damage: 34, fireRate: 1.3, color: '#facc15', w: 2, h: 4, directional: false, desc: 'Kettenblitz-Schaden' },
+            railgun: { name: 'Railgun (1×3)', cost: 190, range: 5.2, damage: 75, fireRate: 0.65, color: '#fb923c', w: 1, h: 3, directional: true, desc: 'Richtungs-Durchschlag (R)' },
+            bastion: { name: 'Neon-Bastion (3×3)', cost: 260, range: 4.1, damage: 72, fireRate: 1.35, color: '#14b8a6', w: 3, h: 3, directional: false, desc: 'Schwere 3×3-Festung' },
+            citadel: { name: 'Titan-Zitadelle (3×4)', cost: 340, range: 4.6, damage: 95, fireRate: 1.2, color: '#10b981', w: 3, h: 4, directional: false, desc: 'Gigantische Festung' }
+        };
+
+        const BATTLEPASS_TIERS = [
+            { tier: 1, xp: 100, free: { type: 'crystals', amount: 50, label: '50 ✦' }, prem: { type: 'crystals', amount: 150, label: '150 ✦' } },
+            { tier: 2, xp: 200, free: { type: 'potion', amount: 1, label: '1x Münztrank' }, prem: { type: 'spin', amount: 2, label: '2x Spin' } },
+            { tier: 3, xp: 300, free: { type: 'spin', amount: 1, label: '1x Spin' }, prem: { type: 'boost', key: 'freeze', amount: 2, label: '2x Freeze' } },
+            { tier: 4, xp: 400, free: { type: 'crystals', amount: 120, label: '120 ✦' }, prem: { type: 'boost', key: 'nuke', amount: 2, label: '2x Nuke' } },
+            { tier: 5, xp: 500, free: { type: 'boost', key: 'nuke', amount: 1, label: '1x Nuke' }, prem: { type: 'crystals', amount: 500, label: '500 ✦' } }
+        ];
+
+        const QUEST_POOL = {
+            daily: [
+                { id: 'd_kill_20', text: 'Besiege 20 Monster', kind: 'kills', goal: 20, xp: 60 },
+                { id: 'd_wave_3', text: 'Schaffe 3 Wellen', kind: 'waves', goal: 3, xp: 75 },
+                { id: 'd_build_4', text: 'Baue 4 Türme', kind: 'builds', goal: 4, xp: 55 }
+            ],
+            weekly: [
+                { id: 'w_kill_120', text: 'Besiege 120 Monster', kind: 'kills', goal: 120, xp: 180 },
+                { id: 'w_wave_15', text: 'Schaffe 15 Wellen', kind: 'waves', goal: 15, xp: 200 },
+                { id: 'w_boss_1', text: 'Besiege 1 Boss', kind: 'bosses', goal: 1, xp: 220 }
+            ],
+            monthly: [
+                { id: 'm_kill_500', text: 'Besiege 500 Monster', kind: 'kills', goal: 500, xp: 450 },
+                { id: 'm_wave_40', text: 'Schaffe 40 Wellen', kind: 'waves', goal: 40, xp: 500 },
+                { id: 'm_boss_5', text: 'Besiege 5 Bosse', kind: 'bosses', goal: 5, xp: 600 }
+            ]
+        };
+<!-- ... existing code ... -->
+                    unlockedSkins: raw.unlockedSkins || { blaster: ['default'], frost: ['default'], cannon: ['default'], laser: ['default'], tesla: ['default'] },
+                    potions: raw.potions || { coin: 0 },
+                    bpXp: Number.isFinite(raw.bpXp) ? raw.bpXp : 0,
+                    bpPremium: Boolean(raw.bpPremium),
+                    bpClaimedFree: Array.isArray(raw.bpClaimedFree) ? raw.bpClaimedFree : [],
+                    bpClaimedPrem: Array.isArray(raw.bpClaimedPrem) ? raw.bpClaimedPrem : [],
+                    bpQuests: raw.bpQuests || null
+                };
+            } catch {
+                return {
+                    playerName: 'Gast', syncPin: '', onlineStatus: true, friends: ['Nova', 'Kairo'],
+                    crystals: 0, bestWave: 0, redeemedCodes: [], showHp: true, autoStart: false, adminUnlocked: false, bonusWheelSpins: 0,
+                    dailyWheelSpinsUsed: 0, dailyWheelDay: '', ownedGamepasses: [], disabledGamepasses: [],
+                    boosts: { nuke: 0, freeze: 0 }, boostDurationLevel: 0, critChanceLevel: 0, critMultLevel: 0,
+                    selectedBg: 'default', unlockedBgs: ['default'],
+                    equippedSkins: { blaster: 'default', frost: 'default', cannon: 'default', laser: 'default', tesla: 'default' },
+                    unlockedSkins: { blaster: ['default'], frost: ['default'], cannon: ['default'], laser: ['default'], tesla: ['default'] },
+                    potions: { coin: 0 },
+                    bpXp: 0, bpPremium: false, bpClaimedFree: [], bpClaimedPrem: [], bpQuests: null
+                };
+            }
+        }
+<!-- ... existing code ... -->
+        function isBlocked(c, r, extraBlocked = []) {
+            if (c < 0 || r < 0 || c >= GRID_COLS || r >= GRID_ROWS) return true;
+            if (state.walls.has(cellKey(c, r))) return true;
+            if (state.towers.some(t => c >= t.c && c < t.c + (t.w || 1) && r >= t.r && r < t.r + (t.h || 1))) return true;
+            if (extraBlocked.some(p => p.c === c && p.r === r)) return true;
+            return false;
+        }
+<!-- ... existing code ... -->
+        function getWallCells(c, r) {
+            return state.wallHorizontal
+                ? [{ c, r }, { c: c + 1, r }, { c: c + 2, r }]
+                : [{ c, r }, { c, r: r + 1 }, { c, r: r + 2 }];
+        }
+
+        function getTowerFootprint(type, c, r) {
+            const def = TOWER_DEFS[type];
+            const w = state.wallHorizontal ? (def.w || 1) : (def.h || 1);
+            const h = state.wallHorizontal ? (def.h || 1) : (def.w || 1);
+            const cells = [];
+            for (let dx = 0; dx < w; dx++) {
+                for (let dy = 0; dy < h; dy++) {
+                    cells.push({ c: c + dx, r: r + dy });
+                }
+            }
+            return { cells, w, h };
+        }
+<!-- ... existing code ... -->
+        function ensureBpQuests() {
+            if (meta.bpQuests && Array.isArray(meta.bpQuests.daily)) return;
+            meta.bpQuests = {
+                daily:   [{ ...QUEST_POOL.daily[0], progress: 0, claimed: false }],
+                weekly:  [{ ...QUEST_POOL.weekly[0], progress: 0, claimed: false }],
+                monthly: [{ ...QUEST_POOL.monthly[0], progress: 0, claimed: false }]
+            };
+        }
+
+        function progressQuest(kind, amount = 1) {
+            ensureBpQuests();
+            ['daily', 'weekly', 'monthly'].forEach(cat => {
+                meta.bpQuests[cat].forEach(q => {
+                    if (!q.claimed && q.kind === kind) {
+                        q.progress = Math.min(q.goal, q.progress + amount);
+                    }
+                });
+            });
+        }
+
+        function grantBpReward(rw) {
+            if (!rw) return;
+            if (rw.type === 'crystals') meta.crystals += rw.amount;
+            if (rw.type === 'potion') meta.potions.coin = (meta.potions.coin || 0) + rw.amount;
+            if (rw.type === 'spin') meta.bonusWheelSpins = (meta.bonusWheelSpins || 0) + rw.amount;
+            if (rw.type === 'boost') meta.boosts[rw.key] = (meta.boosts[rw.key] || 0) + rw.amount;
+        }
+
+        function renderBattlepass() {
+            ensureBpQuests();
+            const freeRow = document.getElementById('bp-free-row');
+            const premRow = document.getElementById('bp-prem-row');
+            const qList = document.getElementById('bp-quests-list');
+            const buyBtn = document.getElementById('btn-buy-bp-premium');
+            if (!freeRow || !premRow || !qList) return;
+
+            const lvl = Math.min(BATTLEPASS_TIERS.length, Math.floor((meta.bpXp || 0) / 100) + 1);
+            document.getElementById('bp-level').textContent = lvl;
+            document.getElementById('bp-xp').textContent = meta.bpXp || 0;
+            if (buyBtn) {
+                buyBtn.textContent = meta.bpPremium ? 'Premium AKTIV ✓' : 'Premium freischalten (2500 ✦)';
+                buyBtn.disabled = meta.bpPremium;
+            }
+
+            freeRow.innerHTML = '';
+            premRow.innerHTML = '';
+            BATTLEPASS_TIERS.forEach(t => {
+                const unlocked = (meta.bpXp || 0) >= t.xp;
+
+                const fClaimed = meta.bpClaimedFree.includes(t.tier);
+                const fCard = document.createElement('button');
+                fCard.className = `min-w-[100px] p-2 rounded-xl border text-center transition ${fClaimed ? 'bg-slate-800/50 border-slate-700 text-slate-500' : unlocked ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-slate-950/70 border-slate-800 text-slate-400'}`;
+                fCard.innerHTML = `<div class="font-black">Stufe ${t.tier}</div><div>${t.free.label}</div><div class="text-[9px]">${fClaimed ? 'Abgeholt' : unlocked ? 'Abholen' : `${t.xp} XP`}</div>`;
+                fCard.disabled = !unlocked || fClaimed;
+                fCard.onclick = () => {
+                    grantBpReward(t.free);
+                    meta.bpClaimedFree.push(t.tier);
+                    saveMeta(); updateAllUI();
+                };
+                freeRow.appendChild(fCard);
+
+                const pClaimed = meta.bpClaimedPrem.includes(t.tier);
+                const pCard = document.createElement('button');
+                pCard.className = `min-w-[100px] p-2 rounded-xl border text-center transition ${pClaimed ? 'bg-slate-800/50 border-slate-700 text-slate-500' : (unlocked && meta.bpPremium) ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-950/70 border-slate-800 text-slate-400'}`;
+                pCard.innerHTML = `<div class="font-black">Stufe ${t.tier}</div><div>${t.prem.label}</div><div class="text-[9px]">${pClaimed ? 'Abgeholt' : !meta.bpPremium ? 'Premium' : unlocked ? 'Abholen' : `${t.xp} XP`}</div>`;
+                pCard.disabled = !unlocked || !meta.bpPremium || pClaimed;
+                pCard.onclick = () => {
+                    grantBpReward(t.prem);
+                    meta.bpClaimedPrem.push(t.tier);
+                    saveMeta(); updateAllUI();
+                };
+                premRow.appendChild(pCard);
+            });
+
+            qList.innerHTML = '';
+            ['daily', 'weekly', 'monthly'].forEach(cat => {
+                const label = cat === 'daily' ? 'DAILY' : cat === 'weekly' ? 'WEEKLY' : 'MONTHLY';
+                meta.bpQuests[cat].forEach((q, idx) => {
+                    const done = q.progress >= q.goal;
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800';
+                    row.innerHTML = `<div><div class="font-bold"><span class="text-fuchsia-300 mr-1.5">[${label}]</span>${q.text}</div><div class="text-[10px] text-slate-400">${q.progress}/${q.goal} • +${q.xp} XP</div></div>`;
+                    const btns = document.createElement('div');
+                    btns.className = 'flex gap-1.5 shrink-0';
+
+                    const claimBtn = document.createElement('button');
+                    claimBtn.className = `px-2.5 py-1 rounded-lg font-bold text-[10px] ${q.claimed ? 'bg-slate-800 text-slate-500' : done ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'}`;
+                    claimBtn.textContent = q.claimed ? 'Fertig' : done ? 'XP holen' : 'Offen';
+                    claimBtn.disabled = !done || q.claimed;
+                    claimBtn.onclick = () => {
+                        q.claimed = true;
+                        meta.bpXp = (meta.bpXp || 0) + q.xp;
+                        saveMeta(); updateAllUI();
+                    };
+
+                    const rerollBtn = document.createElement('button');
+                    rerollBtn.className = 'px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-[10px]';
+                    rerollBtn.textContent = '↻ 50 ✦';
+                    rerollBtn.disabled = meta.crystals < 50;
+                    rerollBtn.onclick = () => {
+                        if (meta.crystals < 50) return;
+                        meta.crystals -= 50;
+                        const pool = QUEST_POOL[cat];
+                        const next = pool[(pool.findIndex(x => x.id === q.id) + 1) % pool.length];
+                        meta.bpQuests[cat][idx] = { ...next, progress: 0, claimed: false };
+                        saveMeta(); updateAllUI();
+                    };
+
+                    btns.appendChild(claimBtn);
+                    btns.appendChild(rerollBtn);
+                    row.appendChild(btns);
+                    qList.appendChild(row);
+                });
+            });
+        }
+<!-- ... existing code ... -->
+        function createEnemy(kind) {
+            const scale = 1 + state.wave * 0.3 + (state.difficulty === 'hard' ? 0.3 : state.difficulty === 'easy' ? -0.15 : 0);
+            const defs = {
+                slime:  { hp: 55,  speed: 1.45, reward: 10,  color: '#22c55e', radius: 0.28 },
+                bat:    { hp: 38,  speed: 2.35, reward: 12,  color: '#a855f7', radius: 0.24 },
+                golem:  { hp: 135, speed: 1.0,  reward: 20,  color: '#64748b', radius: 0.34 },
+                spider: { hp: 90,  speed: 2.05, reward: 18,  color: '#84cc16', radius: 0.27 },
+                demon:  { hp: 220, speed: 1.3,  reward: 32,  color: '#f97316', radius: 0.35 },
+                healer: { hp: 110, speed: 1.25, reward: 28,  color: '#10b981', radius: 0.26 },
+                boss:   { hp: 750, speed: 0.85, reward: 140, color: '#f43f5e', radius: 0.42 }
+            };
+            const d = defs[kind] || defs.slime;
+            return {
+                kind,
+                isBoss: kind === 'boss',
+                hp: Math.round(d.hp * scale),
+                maxHp: Math.round(d.hp * scale),
+                speed: d.speed,
+                reward: d.reward,
+                color: d.color,
+                radius: d.radius,
+                pathIndex: 0,
+                x: (START_CELL.c + 0.5) * cellSize,
+                y: (START_CELL.r + 0.5) * cellSize,
+                slowTimer: 0,
+                hitFlash: 0,
+                trapCooldown: 0,
+                spawnCooldown: 5.5,
+                healCooldown: 2.5
+            };
+        }
+<!-- ... existing code ... -->
+            if (enemy.hp <= 0) {
+                const mult = (state.doubleGoldTimer > 0 ? 2 : 1) * (isGamepassActive('double_money') ? 2 : 1);
+                const earned = Math.round(enemy.reward * mult);
+                state.gold += earned;
+                progressQuest('kills', 1);
+                spawnBurst(enemy.x, enemy.y, enemy.isBoss ? '#facc15' : '#22d3ee', enemy.isBoss ? 18 : 8);
+                addFloatingText(enemy.x, enemy.y - 6, `+◈${earned}`, '#fde047');
+                if (enemy.isBoss) {
+                    progressQuest('bosses', 1);
+                    meta.crystals += 50;
+                    if (state.wave >= 10 && !meta.unlockedBgs.includes('nebula')) meta.unlockedBgs.push('nebula');
+                    if (state.wave >= 20 && !meta.unlockedBgs.includes('crimson')) meta.unlockedBgs.push('crimson');
+                    saveMeta();
+                }
+            }
+        }
+<!-- ... existing code ... -->
+            for (const e of state.enemies) {
+                if (e.hp <= 0) continue;
+                if (e.slowTimer > 0) e.slowTimer -= sDt;
+                if (e.hitFlash > 0) e.hitFlash -= sDt;
+                if (e.trapCooldown > 0) e.trapCooldown -= sDt;
+
+                // Spätere Bosse spawnen Begleit-Monster und Heiler
+                if (e.isBoss && state.wave >= 20) {
+                    e.spawnCooldown -= sDt;
+                    if (e.spawnCooldown <= 0) {
+                        e.spawnCooldown = 6.5;
+                        const summonKind = Math.random() < 0.45 ? 'healer' : 'bat';
+                        const summon = createEnemy(summonKind);
+                        summon.pathIndex = e.pathIndex;
+                        summon.x = e.x;
+                        summon.y = e.y;
+                        state.enemies.push(summon);
+                        addFloatingText(e.x, e.y - 16, summonKind === 'healer' ? '+Heiler!' : '+Spawn!', '#34d399');
+                    }
+                }
+
+                // Heiler heilen Bosse in der Nähe
+                if (e.kind === 'healer') {
+                    e.healCooldown -= sDt;
+                    if (e.healCooldown <= 0) {
+                        e.healCooldown = 2.6;
+                        const bossTarget = state.enemies.find(b => b.isBoss && b.hp > 0 && b.hp < b.maxHp && Math.hypot(b.x - e.x, b.y - e.y) <= cellSize * 4.5);
+                        if (bossTarget) {
+                            const healAmt = Math.round(bossTarget.maxHp * 0.08);
+                            bossTarget.hp = Math.min(bossTarget.maxHp, bossTarget.hp + healAmt);
+                            state.beams.push({ kind: 'laser', x1: e.x, y1: e.y, x2: bossTarget.x, y2: bossTarget.y, color: '#10b981', life: 0.22 });
+                            addFloatingText(bossTarget.x, bossTarget.y - 18, `+${healAmt} HP`, '#34d399');
+                        }
+                    }
+                }
+<!-- ... existing code ... -->
+            for (const t of state.towers) {
+                t.cooldown -= sDt;
+                if (t.cooldown > 0) continue;
+                const tx = (t.c + (t.w || 1) * 0.5) * cellSize;
+                const ty = (t.r + (t.h || 1) * 0.5) * cellSize;
+                const rangePx = t.range * cellSize;
+
+                let candidates = state.enemies.filter(e => e.hp > 0 && Math.hypot(e.x - tx, e.y - ty) <= rangePx);
+                if (t.directional) {
+                    candidates = candidates.filter(e => {
+                        const ang = Math.atan2(e.y - ty, e.x - tx);
+                        const diff = Math.abs(Math.atan2(Math.sin(ang - (t.facingAngle || 0)), Math.cos(ang - (t.facingAngle || 0))));
+                        return diff <= 0.55;
+                    });
+                }
+                if (t.targetMode === 'kind' && t.targetKind) {
+                    candidates = candidates.filter(e => e.kind === t.targetKind);
+                }
+
+                let target = null;
+                if (candidates.length > 0) {
+                    if (t.targetMode === 'maxhp') {
+                        target = candidates.reduce((a, b) => (b.hp > a.hp ? b : a), candidates[0]);
+                    } else {
+                        target = candidates.reduce((a, b) => (b.pathIndex > a.pathIndex ? b : a), candidates[0]);
+                    }
+                }
+
+                if (target) {
+                    t.cooldown = 1 / t.fireRate;
+                    t.angle = Math.atan2(target.y - ty, target.x - tx);
+                    const color = SKIN_COLORS[meta.equippedSkins[t.type]] || TOWER_DEFS[t.type].color;
+<!-- ... existing code ... -->
+            if (state.waveActive && state.spawnQueue.length === 0 && state.enemies.length === 0) {
+                state.waveActive = false;
+                state.lives = state.maxLives;
+                meta.crystals += 15;
+                progressQuest('waves', 1);
+                if (state.wave > (meta.bestWave || 0)) meta.bestWave = state.wave;
+                saveMeta();
+<!-- ... existing code ... -->
+            state.towers.forEach(t => {
+                const tw = (t.w || 1) * cellSize;
+                const th = (t.h || 1) * cellSize;
+                const x = t.c * cellSize + tw / 2;
+                const y = t.r * cellSize + th / 2;
+                const color = SKIN_COLORS[meta.equippedSkins[t.type]] || TOWER_DEFS[t.type].color;
+                if (state.selectedTower === t) {
+                    ctx.fillStyle = 'rgba(34, 211, 238, 0.12)';
+                    ctx.beginPath(); ctx.arc(x, y, t.range * cellSize, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.roundRect(-tw * 0.44, -th * 0.44, tw * 0.88, th * 0.88, 7); ctx.fill(); ctx.stroke();
+
+                ctx.rotate(t.directional ? (t.facingAngle || 0) : (t.angle || 0));
+<!-- ... existing code ... -->
+                } else if (e.kind === 'healer') {
+                    ctx.fillStyle = '#10b981';
+                    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(-r * 0.5, -r * 0.16, r, r * 0.32);
+                    ctx.fillRect(-r * 0.16, -r * 0.5, r * 0.32, r);
+                } else if (e.kind === 'boss') {
+<!-- ... existing code ... -->
+            renderMultiplayerView();
+            renderFriendsView();
+            renderBattlepass();
+            updateWheelStatus();
+        }
+<!-- ... existing code ... -->
+            document.getElementById('sel-tower-name').textContent = `${def.name} (Stufe ${t.level})`;
+            document.getElementById('sel-tower-stats').textContent = `DMG: ${Math.round(t.damage)} • Reichweite: ${t.range.toFixed(1)} • Rate: ${t.fireRate.toFixed(1)}/s`;
+            const modeSel = document.getElementById('sel-tower-target-mode');
+            const kindSel = document.getElementById('sel-tower-target-kind');
+            if (modeSel && kindSel) {
+                modeSel.value = t.targetMode || 'first';
+                kindSel.value = t.targetKind || 'slime';
+                kindSel.classList.toggle('hidden', modeSel.value !== 'kind');
+                modeSel.onchange = () => {
+                    t.targetMode = modeSel.value;
+                    kindSel.classList.toggle('hidden', t.targetMode !== 'kind');
+                };
+                kindSel.onchange = () => {
+                    t.targetKind = kindSel.value;
+                };
+            }
+            const upBtn = document.getElementById('btn-upgrade-tower');
+<!-- ... existing code ... -->
+            const existing = state.towers.find(t => c >= t.c && c < t.c + (t.w || 1) && r >= t.r && r < t.r + (t.h || 1));
+            if (existing) { state.selectedTower = existing; updateAllUI(); return; }
+            if (c === START_CELL.c && r === START_CELL.r) return;
+            if (c === END_CELL.c && r === END_CELL.r) return;
+<!-- ... existing code ... -->
+            } else if (TOWER_DEFS[state.buildTool]) {
+                const def = TOWER_DEFS[state.buildTool];
+                const cost = getTowerCost(state.buildTool);
+                const fp = getTowerFootprint(state.buildTool, c, r);
+                if (state.gold < cost || fp.cells.some(p => isBlocked(p.c, p.r) || (p.c === START_CELL.c && p.r === START_CELL.r) || (p.c === END_CELL.c && p.r === END_CELL.r))) return;
+                const newPath = computePath(fp.cells);
+                if (!newPath) return;
+                state.gold -= cost;
+                state.towersBoughtByType[state.buildTool] = (state.towersBoughtByType[state.buildTool] || 0) + 1;
+                progressQuest('builds', 1);
+                state.towers.push({
+                    c, r, w: fp.w, h: fp.h,
+                    type: state.buildTool, level: 1, totalCost: cost,
+                    range: def.range, damage: def.damage, fireRate: def.fireRate, slow: def.slow || 0,
+                    directional: Boolean(def.directional),
+                    facingAngle: state.wallHorizontal ? 0 : Math.PI / 2,
+                    targetMode: 'first',
+                    targetKind: 'slime',
+                    cooldown: 0, angle: 0
+                });
+                state.path = newPath;
+                updateAllUI();
+            }
+        });
+
+        function showMenuView(id) {
+            document.querySelectorAll('[id^="menu-view-"]').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`menu-view-${id}`);
+            if (target) target.classList.remove('hidden');
+            if (id === 'load') renderSaves();
+            if (id === 'leaderboard') renderLeaderboard();
+            if (id === 'multiplayer') renderMultiplayerView();
+            if (id === 'friends') renderFriendsView();
+            if (id === 'battlepass') renderBattlepass();
+            updateAllUI();
+        }
+
+        document.getElementById('btn-buy-bp-premium').onclick = () => {
+            if (meta.bpPremium || meta.crystals < 2500) return;
+            meta.crystals -= 2500;
+            meta.bpPremium = true;
+            saveMeta();
+            updateAllUI();
+        };
+<!-- ... existing code ... -->
